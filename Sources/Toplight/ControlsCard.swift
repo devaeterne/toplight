@@ -41,33 +41,33 @@ struct ControlsCard: View {
                 if let volume = controls.volume {
                     HStack(spacing: 6) {
                         IconButton(controls.muted || volume == 0 ? "speaker.slash.fill" : "speaker.wave.2.fill",
-                                   controls.muted ? "Sesi aç" : "Sesi kapat") { controls.toggleMute() }
-                        LevelBar(name: "Ses", value: controls.muted ? 0 : volume) { controls.setVolume($0) }
+                                   controls.muted ? L("Unmute") : L("Mute")) { controls.toggleMute() }
+                        LevelBar(name: L("Volume"), value: controls.muted ? 0 : volume) { controls.setVolume($0) }
                     }
                 } else {
-                    Label("Bu çıkışın sesi buradan ayarlanamıyor", systemImage: "speaker.fill")
+                    Label(L("This output has no volume control"), systemImage: "speaker.fill")
                         .font(.system(size: 10)).foregroundStyle(.secondary).lineLimit(1)
                 }
                 if let brightness = controls.brightness {
                     HStack(spacing: 6) {
                         Image(systemName: "sun.max.fill").font(.system(size: 12, weight: .semibold)).frame(width: 24)
-                        LevelBar(name: "Parlaklık", value: brightness) { controls.setBrightness($0) }
+                        LevelBar(name: L("Brightness"), value: brightness) { controls.setBrightness($0) }
                     }
                 }
                 Spacer(minLength: 0)
                 if let wifi = controls.wifi {
                     IconButton(wifi == .off ? "wifi.slash" : wifi == .searching ? "wifi.exclamationmark" : "wifi",
-                               controls.wifiFailed ? "Wi-Fi değiştirilemedi" : wifi == .off ? "Wi-Fi'ı aç" : "Wi-Fi'ı kapat") { controls.toggleWiFi() }
+                               controls.wifiFailed ? L("Wi-Fi could not be changed") : wifi == .off ? L("Turn Wi-Fi on") : L("Turn Wi-Fi off")) { controls.toggleWiFi() }
                         .foregroundStyle(controls.wifiFailed ? .yellow : wifi == .connected ? .primary : .secondary)
                 }
                 if let battery = controls.battery {
                     HStack(spacing: 4) {
-                        Text("%\(battery.percent)").font(.system(size: 11, weight: .medium)).monospacedDigit()
+                        Text(percent(Double(battery.percent) / 100)).font(.system(size: 11, weight: .medium)).monospacedDigit()
                         Image(systemName: symbol(battery)).font(.system(size: 14))
                             .foregroundStyle(battery.pluggedIn ? .green : battery.percent <= 20 ? .red : .primary)
                     }
                     .fixedSize()
-                    .help(battery.charging ? "Şarj oluyor" : battery.pluggedIn ? "Prize takılı" : "Pilde")
+                    .help(battery.charging ? L("Charging") : battery.pluggedIn ? L("Plugged in") : L("On battery"))
                 }
             }
             .frame(maxHeight: .infinity)
@@ -106,10 +106,10 @@ private struct LevelBar: View {
             .gesture(DragGesture(minimumDistance: 0).onChanged { set(min(max($0.location.x / geo.size.width, 0), 1)) })
         }
         .frame(minWidth: 80, maxWidth: 190)
-        .help("\(name): %\(Int((value * 100).rounded()))")
+        .help("\(name): \(percent(value))")
         .accessibilityElement()
         .accessibilityLabel(name)
-        .accessibilityValue("%\(Int((value * 100).rounded()))")
+        .accessibilityValue(percent(value))
         .accessibilityAdjustableAction { set(min(max(value + ($0 == .increment ? 0.06 : -0.06), 0), 1)) }
     }
 }

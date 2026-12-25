@@ -164,3 +164,30 @@ private func layout(_ m: [NotchModule], scale: CGFloat = 1, settings: Bool = fal
     #expect(NotchModule.order(from: ["brain", "nope", "brain", "tray"]) == [.brain, .tray, .music, .agents, .controls])
     #expect(NotchModule.order(from: []) == NotchModule.allCases)
 }
+
+@Test func everyTextHasATurkishTranslation() throws {
+    let root = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+    let table = try #require(NSDictionary(contentsOf: root.appending(path: "Resources/tr.lproj/Localizable.strings")) as? [String: String])
+    // Interpolations and format specifiers both become "#", so keys can be compared without types.
+    func specifiers(_ s: String) -> [String] { s.matches(of: #/%(lld|@)/#).map { String($0.output.0) } }
+    let known = Set(table.keys.map { $0.replacing(#/%(lld|@)/#, with: "#") })
+    for (key, value) in table { #expect(specifiers(key) == specifiers(value)) }
+
+    var used = Set<String>()
+    let sources = root.appending(path: "Sources/Toplight")
+    for file in try FileManager.default.contentsOfDirectory(at: sources, includingPropertiesForKeys: nil) where file.pathExtension == "swift" {
+        for part in try String(contentsOf: file, encoding: .utf8).components(separatedBy: "L(\"").dropFirst() {
+            var key = "", depth = 0
+            for c in part {
+                if depth > 0 { depth += c == "(" ? 1 : c == ")" ? -1 : 0 }
+                else if c == "\"" { break }
+                else if c == "(", key.last == "\\" { key.removeLast(); key += "#"; depth = 1 }
+                else { key.append(c) }
+            }
+            used.insert(key)
+        }
+    }
+    #expect(used.count > 50)
+    #expect(used.subtracting(known) == [])
+    #expect(known.subtracting(used) == [])
+}

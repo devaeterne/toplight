@@ -74,10 +74,10 @@ private struct ExpandedView: View {
             HStack(spacing: 2) {
                 Text("Toplight").font(.system(size: 11, weight: .semibold)).foregroundStyle(.secondary)
                 Spacer()
-                IconButton(model.showingSettings ? "checkmark" : "gearshape.fill", model.showingSettings ? "Bitti" : "Ayarlar") {
+                IconButton(model.showingSettings ? "checkmark" : "gearshape.fill", model.showingSettings ? L("Done") : L("Settings")) {
                     model.showingSettings.toggle()
                 }
-                IconButton("power", "Toplight'ı kapat") { NSApp.terminate(nil) }
+                IconButton("power", L("Quit Toplight")) { NSApp.terminate(nil) }
             }
             .frame(height: model.layout.header)
             ForEach(model.layout.rows, id: \.self) { row in
@@ -96,7 +96,7 @@ private struct ExpandedView: View {
         case .music: MusicCard(music: model.music)
         case .main: main
         case .empty:
-            Text("Açık modül yok. Dişli simgesinden seç.").font(.system(size: 12)).foregroundStyle(.secondary)
+            Text(L("No modules are on. Choose some with the gear icon.")).font(.system(size: 12)).foregroundStyle(.secondary)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
     }
@@ -169,7 +169,7 @@ private struct MusicCard: View {
                     Image(systemName: "music.note").font(.system(size: 18)).foregroundStyle(.secondary).frame(width: 36, height: 36)
                 }
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(music.now?.title ?? music.running?.title ?? "Müzik kapalı").font(.system(size: 12, weight: .semibold))
+                    Text(music.now?.title ?? music.running?.title ?? L("No music app open")).font(.system(size: 12, weight: .semibold))
                     Text(subtitle).font(.system(size: 11)).foregroundStyle(.secondary)
                 }
                 .lineLimit(1)
@@ -177,9 +177,9 @@ private struct MusicCard: View {
                 Spacer(minLength: 0)
                 if music.running != nil {
                     HStack(spacing: 0) {
-                        IconButton("backward.fill", "Önceki") { music.send(.previous) }
-                        IconButton(music.now?.isPlaying == true ? "pause.fill" : "play.fill", "Oynat / duraklat", size: 15) { music.send(.playpause) }
-                        IconButton("forward.fill", "Sonraki") { music.send(.next) }
+                        IconButton("backward.fill", L("Previous")) { music.send(.previous) }
+                        IconButton(music.now?.isPlaying == true ? "pause.fill" : "play.fill", L("Play / pause"), size: 15) { music.send(.playpause) }
+                        IconButton("forward.fill", L("Next")) { music.send(.next) }
                     }
                 }
             }
@@ -188,9 +188,9 @@ private struct MusicCard: View {
     }
 
     private var subtitle: String {
-        if music.problem != nil { return "Otomasyon izni gerekli" }
+        if music.problem != nil { return L("Automation permission needed") }
         if let now = music.now { return now.artist }
-        return music.running == nil ? "Spotify veya Apple Music'i aç" : "Çalan parça bilinmiyor"
+        return music.running == nil ? L("Open Spotify or Apple Music") : L("Current track unknown")
     }
 }
 
@@ -203,16 +203,16 @@ private struct TrayCard: View {
         Card {
             VStack(alignment: .leading, spacing: 6) {
                 HStack(spacing: 2) {
-                    Text("Tepsi").font(.system(size: 11, weight: .semibold)).foregroundStyle(.secondary)
+                    Text(L("Tray")).font(.system(size: 11, weight: .semibold)).foregroundStyle(.secondary)
                     Spacer()
                     if !tray.list.files.isEmpty {
-                        IconButton("dot.radiowaves.left.and.right", "Tümünü AirDrop ile gönder", size: 11) { tray.airDrop() }
-                        IconButton("xmark", "Tepsiyi boşalt (dosyalar silinmez)", size: 10) { tray.clear() }
+                        IconButton("dot.radiowaves.left.and.right", L("Send all with AirDrop"), size: 11) { tray.airDrop() }
+                        IconButton("xmark", L("Empty the tray (files are kept)"), size: 10) { tray.clear() }
                     }
                 }
                 .frame(height: 20)
                 if tray.list.files.isEmpty {
-                    Text(targeted ? "Bırak" : "Dosyaları buraya sürükle")
+                    Text(targeted ? L("Drop") : L("Drag files here"))
                         .font(.system(size: 12)).foregroundStyle(.secondary)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else {
@@ -242,15 +242,15 @@ private struct TrayItem: View {
         .frame(width: 66)
         .contentShape(.rect)
         .overlay(alignment: .topTrailing) {
-            if hovering { IconButton("xmark.circle.fill", "Tepsiden çıkar", size: 11) { tray.remove(url) } }
+            if hovering { IconButton("xmark.circle.fill", L("Remove from tray"), size: 11) { tray.remove(url) } }
         }
         .onHover { hovering = $0 }
         .onTapGesture(count: 2) { NSWorkspace.shared.open(url) }
         .onDrag { NSItemProvider(contentsOf: url) ?? NSItemProvider() }
         .contextMenu {
-            Button("Aç") { NSWorkspace.shared.open(url) }
-            Button("Finder'da göster") { NSWorkspace.shared.activateFileViewerSelecting([url]) }
-            Button("Tepsiden çıkar") { tray.remove(url) }
+            Button(L("Open")) { NSWorkspace.shared.open(url) }
+            Button(L("Show in Finder")) { NSWorkspace.shared.activateFileViewerSelecting([url]) }
+            Button(L("Remove from tray")) { tray.remove(url) }
         }
         .help(url.path)
     }
@@ -265,12 +265,12 @@ private struct AgentCard: View {
                 HStack {
                     Text("Claude Code").foregroundStyle(.secondary)
                     Spacer()
-                    if agents.busyCount > 0 { Text("\(agents.busyCount) çalışıyor").foregroundStyle(.orange) }
+                    if agents.busyCount > 0 { Text(L("\(agents.busyCount) working")).foregroundStyle(.orange) }
                 }
                 .font(.system(size: 11, weight: .semibold))
                 .frame(height: 20)
                 if agents.sessions.isEmpty {
-                    Text("Açık oturum yok").font(.system(size: 12)).foregroundStyle(.secondary)
+                    Text(L("No open sessions")).font(.system(size: 12)).foregroundStyle(.secondary)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else {
                     ScrollView(showsIndicators: false) {
@@ -308,7 +308,7 @@ private struct AgentRow: View {
         }
         .buttonStyle(.plain)
         .onHover { hovering = $0 }
-        .help("\(session.project): uygulamasını öne getir")
+        .help(L("\(session.project): bring its app forward"))
     }
 
     private var color: Color {
@@ -316,9 +316,9 @@ private struct AgentRow: View {
     }
     private var detail: String {
         switch session.state {
-        case .busy: session.activity ?? "Düşünüyor"
-        case .idle: "Boşta · \(session.project)"
-        case .other(let raw): raw == "waiting" ? "Seni bekliyor" : "Durum: \(raw)"
+        case .busy: session.activity ?? L("Thinking")
+        case .idle: L("Idle · \(session.project)")
+        case .other(let raw): raw == "waiting" ? L("Waiting for you") : L("Status: \(raw)")
         }
     }
 }

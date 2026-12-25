@@ -18,12 +18,12 @@ enum Accent: String, CaseIterable {
     }
     var title: String {
         switch self {
-        case .white: "Beyaz"
-        case .blue: "Mavi"
-        case .purple: "Mor"
-        case .pink: "Pembe"
-        case .orange: "Turuncu"
-        case .green: "Yeşil"
+        case .white: L("White")
+        case .blue: L("Blue")
+        case .purple: L("Purple")
+        case .pink: L("Pink")
+        case .orange: L("Orange")
+        case .green: L("Green")
         }
     }
 }
@@ -95,7 +95,7 @@ struct SettingsCard: View {
 
     private var modules: some View {
         VStack(alignment: .leading, spacing: 2) {
-            heading("Modüller ve sıra")
+            heading(L("Modules and order"))
             ForEach(settings.order, id: \.self) { module in
                 let on = settings.has(module), info = Self.info[module]!
                 HStack(spacing: 0) {
@@ -111,11 +111,11 @@ struct SettingsCard: View {
                         .contentShape(.rect)
                     }
                     .buttonStyle(.plain)
-                    .accessibilityValue(on ? "Açık" : "Kapalı")
+                    .accessibilityValue(on ? L("On") : L("Off"))
                     .help(info.detail)
-                    IconButton("chevron.up", "\(info.title): yukarı taşı", size: 10) { settings.move(module, by: -1) }
+                    IconButton("chevron.up", L("Move \(info.title) up"), size: 10) { settings.move(module, by: -1) }
                         .disabled(module == settings.order.first).opacity(module == settings.order.first ? 0.25 : 1)
-                    IconButton("chevron.down", "\(info.title): aşağı taşı", size: 10) { settings.move(module, by: 1) }
+                    IconButton("chevron.down", L("Move \(info.title) down"), size: 10) { settings.move(module, by: 1) }
                         .disabled(module == settings.order.last).opacity(module == settings.order.last ? 0.25 : 1)
                 }
             }
@@ -124,12 +124,12 @@ struct SettingsCard: View {
 
     private var appearance: some View {
         VStack(alignment: .leading, spacing: 6) {
-            heading("Boyut")
+            heading(L("Size"))
             HStack(spacing: 6) {
                 ForEach(PanelScale.allCases, id: \.self) { scale in
                     let on = settings.scale == scale
                     Button { settings.scale = scale } label: {
-                        Text(scale == .small ? "Küçük" : scale == .large ? "Büyük" : "Normal")
+                        Text(scale == .small ? L("Small") : scale == .large ? L("Large") : L("Normal"))
                             .font(.system(size: 11, weight: .medium))
                             .frame(maxWidth: .infinity).frame(height: 24)
                             .background(.white.opacity(on ? 0.22 : 0.07), in: .rect(cornerRadius: 7))
@@ -139,7 +139,7 @@ struct SettingsCard: View {
                     .accessibilityAddTraits(on ? .isSelected : [])
                 }
             }
-            heading("Renk")
+            heading(L("Color"))
             HStack(spacing: 10) {
                 ForEach(Accent.allCases, id: \.self) { accent in
                     let on = settings.accent == accent
@@ -160,7 +160,7 @@ struct SettingsCard: View {
                 HStack(spacing: 8) {
                     Check(on: settings.login == .enabled, color: settings.accent.color)
                     VStack(alignment: .leading, spacing: 1) {
-                        Text("Girişte başlat").font(.system(size: 12, weight: .medium))
+                        Text(L("Open at login")).font(.system(size: 12, weight: .medium))
                         if let note = loginNote { Text(note).font(.system(size: 10)).foregroundStyle(.yellow) }
                     }
                     Spacer(minLength: 0)
@@ -169,21 +169,21 @@ struct SettingsCard: View {
                 .contentShape(.rect)
             }
             .buttonStyle(.plain)
-            .accessibilityValue(settings.login == .enabled ? "Açık" : "Kapalı")
+            .accessibilityValue(settings.login == .enabled ? L("On") : L("Off"))
         }
     }
 
     private var loginNote: String? {
-        if settings.loginFailed { return "Ayarlanamadı" }
-        return settings.login == .requiresApproval ? "Sistem Ayarları'nda onay bekliyor" : nil
+        if settings.loginFailed { return L("Could not be changed") }
+        return settings.login == .requiresApproval ? L("Waiting for approval in System Settings") : nil
     }
 
     private static let info: [NotchModule: (title: String, symbol: String, detail: String)] = [
-        .music: ("Müzik", "music.note", "Spotify ve Apple Music"),
-        .tray: ("Tepsi", "tray.fill", "Dosya bekletme ve AirDrop"),
-        .agents: ("Claude Code", "sparkles", "Açık oturumlar ve ne yaptıkları"),
-        .controls: ("Kontroller", "slider.horizontal.3", "Ses, parlaklık, Wi-Fi ve pil"),
-        .brain: ("Brain özeti", "brain", "Onaylar, kotalar ve ALFRED"),
+        .music: (L("Music"), "music.note", L("Spotify and Apple Music")),
+        .tray: (L("Tray"), "tray.fill", L("Hold files and AirDrop them")),
+        .agents: ("Claude Code", "sparkles", L("Open sessions and what they are doing")),
+        .controls: (L("Controls"), "slider.horizontal.3", L("Volume, brightness, Wi-Fi and battery")),
+        .brain: (L("Brain summary"), "brain", L("Approvals, quotas and ALFRED")),
     ]
 }
 

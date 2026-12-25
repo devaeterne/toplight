@@ -1,23 +1,25 @@
 # Toplight
 
-MacBook çentiğini küçük bir kontrol paneline çevirir. Fareyi çentiğe götür, panel açılsın.
+[Türkçe](README.tr.md)
 
-- **Müzik:** Spotify ve Apple Music
-- **Tepsi:** dosya bekletme ve AirDrop
-- **Claude Code:** açık oturumlar ve o an ne yaptıkları
-- **Kontroller:** ses, parlaklık, Wi-Fi ve pil
-- **Brain özeti:** yalnız DaSoftBrain Control Center kurulu Mac'lerde; diğerlerinde kapalı gelir
+Toplight turns the MacBook notch into a small control panel. Move the pointer to the notch and the panel opens.
 
-Modüller, sıra, boyut, renk ve girişte başlatma sağ üstteki dişliden ayarlanır.
+- **Music:** Spotify and Apple Music
+- **Tray:** hold files and AirDrop them
+- **Claude Code:** open sessions and what each one is doing
+- **Controls:** volume, brightness, Wi-Fi and battery
+- **Brain summary:** only for Macs that run the DaSoftBrain Control Center; off everywhere else
 
-## Gereksinimler
+Use the gear at the top right to choose modules, their order, the panel size, the color and whether Toplight opens at login. The interface is in English and Turkish and follows your system language.
 
-- macOS 15 veya üstü
-- Swift 6 içeren Xcode ya da Command Line Tools (`xcode-select --install`)
+## Requirements
 
-Çentiği olmayan Mac'lerde panel ekranın üst ortasındaki küçük bir şeritten açılır.
+- macOS 15 or later
+- Xcode or the Command Line Tools with Swift 6 (`xcode-select --install`)
 
-## Kurulum
+On a Mac without a notch, the panel opens from a small strip at the top center of the screen.
+
+## Install
 
 ```bash
 git clone https://github.com/devaeterne/toplight.git
@@ -25,29 +27,41 @@ cd toplight
 ./install.sh
 ```
 
-Uygulama `~/Applications` içine kurulur ve açılır. Kendi Mac'inde derlendiği için notarization gerekmez. Güncellemek için `git pull` sonrası aynı komutu çalıştır. Kaldırmak için:
+This builds the app on your Mac, puts it in `~/Applications` and opens it.
 
-    ./install.sh --uninstall
+Update to the latest version:
 
-Girişte başlatmayı açtıysan kaldırmadan önce ayarlardan kapat.
+```bash
+./install.sh --update
+```
 
-## İzinler ve gizlilik
+Uninstall:
 
-- Uygulama kendisi ağ isteği yapmaz ve veri göndermez.
-- **Otomasyon:** Müzik düğmelerine ilk basışta istenir. Güncellemeden sonra yeniden sorulabilir. Bunu önlemek için kendi imza kimliğinle kur: `SIGN_ID="Apple Development: …" ./install.sh`
-- **Claude Code:** `~/.claude/sessions/*.json` ve oturum kayıtlarının sonu yalnız okunur. Hook veya ayar değişikliği yapılmaz. Biçim belgelenmemiş; bir Claude Code güncellemesi bozabilir.
-- **Tepsi:** Dosyaların yalnız yolu tutulur; kopyalanmaz, silinmez.
-- **Parlaklık:** Açık API olmadığı için özel DisplayServices kullanılır; bulunamazsa çubuk gizlenir.
-- **Wi-Fi:** Ağ adı Konum izni istediği için gösterilmez.
-- **Brain özeti:** Control Center'ın yerel dosyasını, Codex ve dispatcher'ın yerel kota kayıtlarını okur. Yeni ölçüm yapmaz.
+```bash
+./install.sh --uninstall
+```
 
-## Geliştirme
+If you turned on opening at login, turn it off in the settings before uninstalling.
+
+## Permissions and privacy
+
+- Toplight makes no network requests of its own and sends no data.
+- **Automation** is requested the first time you press a music button, and may be requested again after an update. To avoid that, install with your own signing identity: `SIGN_ID="Apple Development: …" ./install.sh`
+- **Claude Code:** reads `~/.claude/sessions/*.json` and the end of session logs. It changes no hooks or settings. The format is undocumented, so a Claude Code update may break this module.
+- **Tray:** stores only file paths. Files are never copied or deleted.
+- **Brightness:** macOS has no public API for this, so Toplight uses the private DisplayServices framework. If it is missing, the slider is hidden.
+- **Wi-Fi:** the network name is not shown, because macOS requires Location permission for it.
+- **Brain summary:** reads the Control Center's local file and the local quota records of Codex and the dispatcher. It never triggers a new measurement.
+
+## Development
 
     swift test
     ./build.sh        # dist/Toplight.app
 
-`--pinned` paneli açık tutar, `--settings` ayarları açık başlatır, `--snapshot dosya.png` panelin görüntüsünü yazıp çıkar.
+`--pinned` keeps the panel open, `--settings` starts in the settings, and `--snapshot file.png` saves an image of the panel and quits.
 
-## Lisans
+User-facing text is written in English inside `L(…)`. Translations are in `Resources/<language>.lproj`.
+
+## License
 
 [MIT](LICENSE)

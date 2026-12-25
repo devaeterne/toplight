@@ -83,7 +83,9 @@ import Observation
     }
 
     private func refreshRunning() {
-        func isRunning(_ p: Player) -> Bool { !NSRunningApplication.runningApplications(withBundleIdentifier: p.rawValue).isEmpty }
+        // runningApplications(withBundleIdentifier:) sometimes returns nothing for an open app while others start or quit.
+        let open = Set(NSWorkspace.shared.runningApplications.compactMap(\.bundleIdentifier))
+        func isRunning(_ p: Player) -> Bool { open.contains(p.rawValue) }
         if let current = now?.player, !isRunning(current) { now = nil }
         running = now?.player ?? Player.allCases.first(where: isRunning)
     }
@@ -116,7 +118,7 @@ import Observation
             process.waitUntilExit()
             return process.terminationStatus == 0 ? String(decoding: data, as: UTF8.self).trimmingCharacters(in: .newlines) : nil
         }.value
-        problem = output == nil ? "\(player.title) yanıt vermedi. Otomasyon iznini kontrol et." : nil
+        problem = output == nil ? L("\(player.title) did not respond. Check its Automation permission.") : nil
         return output
     }
 
